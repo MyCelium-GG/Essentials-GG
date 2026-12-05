@@ -1,5 +1,6 @@
 package my.celium.org.essentialsgg.cmd;
 
+import my.celium.org.command.Arguments;
 import java.util.Locale;
 
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -19,9 +20,9 @@ import net.minecraft.server.level.ServerPlayer;
 /** Shared command arguments. */
 public final class Args {
     /** Online names first, then everyone who ever joined. */
-    public static final SuggestionProvider<CommandSourceStack> KNOWN_PLAYERS = (context, builder) -> {
+    public static final SuggestionProvider<CommandSourceStack> KNOWN_PLAYERS = Arguments.suggest((asker, context, builder) -> {
         String remaining = builder.getRemainingLowerCase();
-        for (String name : context.getSource().getOnlinePlayerNames()) {
+        for (String name : java.util.List.of(asker.server().getPlayerNames())) {
             if (name.toLowerCase(Locale.ROOT).startsWith(remaining)) {
                 builder.suggest(name);
             }
@@ -30,7 +31,7 @@ public final class Args {
             builder.suggest(name);
         }
         return builder.buildFuture();
-    };
+    });
 
     private Args() {
     }
@@ -47,7 +48,7 @@ public final class Args {
 
     /** Any player who ever joined, online or not, by name. */
     public static RequiredArgumentBuilder<CommandSourceStack, String> known(String name) {
-        return Commands.argument(name, StringArgumentType.word()).suggests(KNOWN_PLAYERS);
+        return Commands.argument(name, Arguments.word()).suggests(KNOWN_PLAYERS);
     }
 
     /** The data behind a {@link #known} argument, or {@code null} after telling the source. */

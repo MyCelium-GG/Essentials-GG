@@ -1,5 +1,6 @@
 package my.celium.org.essentialsgg.module;
 
+import my.celium.org.command.Arguments;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -85,16 +86,16 @@ public final class Rtp {
     public static void commands() {
         Cmd.define("rtp", Module.RTP, "command.rtp", 0, List.of("wild", "randomtp"), (root, b) -> root
                 .executes(b.run(Cmd.self((p, c) -> open(p))))
-                .then(Commands.argument("world", StringArgumentType.word())
-                        .suggests((c, s) -> {
-                            ServerPlayer p = c.getSource().getPlayer();
+                .then(Commands.argument("world", Arguments.word())
+                        .suggests(Arguments.suggest((asker, c, s) -> {
+                            ServerPlayer p = asker.player();
                             for (String world : List.of("overworld", "nether", "end")) {
                                 if (p != null && allowed(p, world)) {
                                     s.suggest(world);
                                 }
                             }
                             return s.buildFuture();
-                        })
+                        }))
                         .executes(b.run(Cmd.self((p, c) -> start(p, StringArgumentType.getString(c, "world")))))));
     }
 

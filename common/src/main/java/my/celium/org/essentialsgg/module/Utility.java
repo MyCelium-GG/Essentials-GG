@@ -1,5 +1,7 @@
 package my.celium.org.essentialsgg.module;
 
+import my.celium.org.essentialsgg.compat.Gates;
+import my.celium.org.command.Arguments;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -56,7 +58,7 @@ public final class Utility {
         String others = Perms.declare(Perms.ROOT + name + ".others", Math.max(level, 2));
         Cmd.define(name, Module.UTILITY, "command." + name, level, aliases, (root, b) -> root
                 .executes(b.run(c -> action.run(c.getSource(), c.getSource().getPlayerOrException())))
-                .then(Args.player("player").requires(s -> Perms.has(s, others))
+                .then(Args.player("player").requires(Gates.perm(others))
                         .executes(b.run(c -> action.run(c.getSource(), Args.player(c, "player"))))));
     }
 
@@ -75,7 +77,7 @@ public final class Utility {
         selfOrOther("getpos", 0, List.of("coords", "whereami"), Utility::getpos);
 
         Cmd.define("speed", Module.UTILITY, 2, (root, b) -> root
-                .then(Commands.argument("speed", IntegerArgumentType.integer(0, 10))
+                .then(Commands.argument("speed", Arguments.integer(0, 10))
                         .executes(b.run(Cmd.self((p, c) -> speed(p, IntegerArgumentType.getInteger(c, "speed"), p.getAbilities().flying))))
                         .then(Commands.literal("fly").executes(b.run(Cmd.self((p, c) -> speed(p, IntegerArgumentType.getInteger(c, "speed"), true)))))
                         .then(Commands.literal("walk").executes(b.run(Cmd.self((p, c) -> speed(p, IntegerArgumentType.getInteger(c, "speed"), false)))))));
@@ -85,7 +87,7 @@ public final class Utility {
                 .executes(b.run(Cmd.self((p, c) -> more(p)))));
         Cmd.define("repair", Module.UTILITY, "command.repair", 2, List.of("fix"), (root, b) -> root
                 .executes(b.run(Cmd.self((p, c) -> repair(p, false))))
-                .then(Commands.literal("all").requires(s -> Perms.has(s, REPAIR_ALL))
+                .then(Commands.literal("all").requires(Gates.perm(REPAIR_ALL))
                         .executes(b.run(Cmd.self((p, c) -> repair(p, true))))));
         Cmd.define("invsee", Module.UTILITY, "command.invsee", 2, List.of("inv"), (root, b) -> root
                 .then(Args.player("player").executes(b.run(Cmd.self((p, c) -> {
@@ -99,7 +101,7 @@ public final class Utility {
                     InventoryView.open(p, p.getEnderChestInventory(), Lang.get(p, "menu.enderchest_title"), true);
                     return 1;
                 })))
-                .then(Args.player("player").requires(s -> Perms.has(s, EC_OTHERS)).executes(b.run(Cmd.self((p, c) -> {
+                .then(Args.player("player").requires(Gates.perm(EC_OTHERS)).executes(b.run(Cmd.self((p, c) -> {
                     ServerPlayer target = Args.player(c, "player");
                     InventoryView.open(p, target.getEnderChestInventory(),
                             Lang.get(p, "menu.enderchest_other", "player", target.getGameProfile().name()),
@@ -108,8 +110,8 @@ public final class Utility {
                 })))));
         Cmd.define("near", Module.UTILITY, "command.near", 0, List.of("nearby"), (root, b) -> root
                 .executes(b.run(Cmd.self((p, c) -> near(p, 200))))
-                .then(Commands.argument("radius", IntegerArgumentType.integer(1, 10_000))
-                        .requires(s -> Perms.has(s, Perms.declare(Perms.ROOT + "near.radius", 2)))
+                .then(Commands.argument("radius", Arguments.integer(1, 10_000))
+                        .requires(Gates.perm(Perms.declare(Perms.ROOT + "near.radius", 2)))
                         .executes(b.run(Cmd.self((p, c) -> near(p, IntegerArgumentType.getInteger(c, "radius")))))));
         Cmd.define("seen", Module.UTILITY, "command.seen", 0, List.of("lastseen"), (root, b) -> root
                 .then(Args.known("player").executes(b.run(Utility::seen))));

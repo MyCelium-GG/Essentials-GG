@@ -1,5 +1,6 @@
 package my.celium.org.essentialsgg.module;
 
+import my.celium.org.command.Arguments;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -72,7 +73,7 @@ public final class Chat {
 
     public static void commands() {
         Cmd.define("broadcast", Module.CHAT, "command.broadcast", 3, List.of("bc", "announce"), (root, b) -> root
-                .then(Commands.argument("message", StringArgumentType.greedyString())
+                .then(Commands.argument("message", Arguments.greedyString())
                         .executes(b.run(Chat::broadcast))));
         Cmd.define("clearchat", Module.CHAT, "command.clearchat", 2, List.of("cc"), (root, b) -> root
                 .executes(b.run(Chat::clear)));

@@ -1,5 +1,7 @@
 package my.celium.org.essentialsgg.module;
 
+import my.celium.org.essentialsgg.compat.Gates;
+import my.celium.org.command.Arguments;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
@@ -58,18 +60,18 @@ public final class Admin {
                     return 1;
                 })))
                 .then(Commands.literal("version").executes(b.run(c -> version(c.getSource()))))
-                .then(Commands.literal("reload").requires(s -> Perms.has(s, RELOAD))
+                .then(Commands.literal("reload").requires(Gates.perm(RELOAD))
                         .executes(b.run(c -> {
                             EssentialsGG.reload();
                             Lang.send(c.getSource(), "admin.reloaded");
                             return 1;
                         })))
                 .then(Commands.literal("modules").executes(b.run(c -> modules(c.getSource()))))
-                .then(Commands.literal("migrate").requires(s -> Perms.has(s, MIGRATE))
+                .then(Commands.literal("migrate").requires(Gates.perm(MIGRATE))
                         .then(Commands.literal("essentialsx")
                                 .executes(b.run(c -> migrate(c, null, false)))
                                 .then(Commands.literal("confirm").executes(b.run(c -> migrate(c, null, true))))
-                                .then(Commands.argument("path", StringArgumentType.string())
+                                .then(Commands.argument("path", Arguments.string())
                                         .executes(b.run(c -> migrate(c, StringArgumentType.getString(c, "path"), false)))
                                         .then(Commands.literal("confirm").executes(b.run(c ->
                                                 migrate(c, StringArgumentType.getString(c, "path"), true))))))));
@@ -79,12 +81,12 @@ public final class Admin {
                             "languages", String.join(", ", Lang.available()));
                     return 1;
                 })))
-                .then(Commands.argument("code", StringArgumentType.word())
-                        .suggests((c, s) -> {
+                .then(Commands.argument("code", Arguments.word())
+                        .suggests(Arguments.suggest((asker, c, s) -> {
                             s.suggest("auto");
                             Lang.available().forEach(s::suggest);
                             return s.buildFuture();
-                        })
+                        }))
                         .executes(b.run(Cmd.self((p, c) -> language(p, StringArgumentType.getString(c, "code")))))));
     }
 

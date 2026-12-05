@@ -1,8 +1,8 @@
 package my.celium.org.essentialsgg.gui;
 
+import my.celium.org.essentialsgg.compat.Lines;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -193,7 +193,7 @@ public final class Gui extends ChestMenu {
             for (int i = from; i < size(); i++) {
                 if (container.getItem(i).isEmpty()) {
                     ItemStack pane = new ItemStack(Gui.item("minecraft:gray_stained_glass_pane", Items.GLASS_PANE));
-                    pane.set(DataComponents.TOOLTIP_DISPLAY, new TooltipDisplay(true, new LinkedHashSet<>()));
+                    pane.set(DataComponents.TOOLTIP_DISPLAY, Lines.hiddenTooltip());
                     container.setItem(i, pane);
                 }
             }

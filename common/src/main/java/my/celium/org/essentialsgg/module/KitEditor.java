@@ -1,5 +1,6 @@
 package my.celium.org.essentialsgg.module;
 
+import my.celium.org.command.Arguments;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -66,13 +67,13 @@ public final class KitEditor {
                     list(p);
                     return 1;
                 })))
-                .then(Commands.argument("name", StringArgumentType.word()).suggests(Kits.KITS)
+                .then(Commands.argument("name", Arguments.word()).suggests(Kits.KITS)
                         .executes(b.run(Cmd.self((p, c) -> open(p, StringArgumentType.getString(c, "name")))))
-                        .then(Commands.literal("cooldown").then(Commands.argument("time", StringArgumentType.word())
+                        .then(Commands.literal("cooldown").then(Commands.argument("time", Arguments.word())
                                 .executes(b.run(c -> Kits.edit(c, "cooldown", StringArgumentType.getString(c, "time"))))))
-                        .then(Commands.literal("restricted").then(Commands.argument("on", BoolArgumentType.bool())
+                        .then(Commands.literal("restricted").then(Commands.argument("on", Arguments.bool())
                                 .executes(b.run(c -> Kits.edit(c, "restricted", String.valueOf(BoolArgumentType.getBool(c, "on")))))))
-                        .then(Commands.literal("firstjoin").then(Commands.argument("on", BoolArgumentType.bool())
+                        .then(Commands.literal("firstjoin").then(Commands.argument("on", Arguments.bool())
                                 .executes(b.run(c -> Kits.edit(c, "firstjoin", String.valueOf(BoolArgumentType.getBool(c, "on")))))))
                         .then(Commands.literal("icon").executes(b.run(c -> Kits.edit(c, "icon", ""))))
                         .then(Commands.literal("items").executes(b.run(c -> Kits.edit(c, "items", ""))))));

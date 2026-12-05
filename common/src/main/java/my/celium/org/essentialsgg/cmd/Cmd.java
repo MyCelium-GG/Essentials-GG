@@ -1,5 +1,6 @@
 package my.celium.org.essentialsgg.cmd;
 
+import my.celium.org.essentialsgg.compat.Gates;
 import java.io.IOException;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
@@ -193,6 +194,7 @@ public final class Cmd {
             }
         }
         dispatcher.register(ess);
+        Gates.enforce(dispatcher);
         if (!skipped.isEmpty()) {
             MycelLog.infoMod(EssentialsGG.ID, "Left to vanilla/other mods: {} (commands whose own name is taken are under /ess)",
                     String.join(", ", skipped));
@@ -201,7 +203,7 @@ public final class Cmd {
 
     private static LiteralArgumentBuilder<CommandSourceStack> build(Def def, String label) {
         LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal(label)
-                .requires(source -> Perms.has(source, def.perm));
+                .requires(Gates.perm(def.perm));
         return def.body.build(root, new Builder(def));
     }
 

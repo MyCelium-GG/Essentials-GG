@@ -1,5 +1,8 @@
 package my.celium.org.essentialsgg.module;
 
+import my.celium.org.essentialsgg.compat.Gates;
+import my.celium.org.command.Arguments;
+import my.celium.org.essentialsgg.compat.Lines;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
@@ -62,14 +65,14 @@ public final class Nicknames {
 
     public static void commands() {
         Cmd.define("nick", Module.NICKNAMES, "command.nick", 2, List.of("nickname"), (root, b) -> root
-                .then(Commands.argument("nick", StringArgumentType.greedyString())
+                .then(Commands.argument("nick", Arguments.greedyString())
                         .executes(b.run(Cmd.self((p, c) -> set(c.getSource(), p, StringArgumentType.getString(c, "nick"))))))
-                .then(Commands.literal("player").requires(s -> Perms.has(s, OTHERS))
-                        .then(Args.player("player").then(Commands.argument("nick", StringArgumentType.greedyString())
+                .then(Commands.literal("player").requires(Gates.perm(OTHERS))
+                        .then(Args.player("player").then(Commands.argument("nick", Arguments.greedyString())
                                 .executes(b.run(c -> set(c.getSource(), Args.player(c, "player"),
                                         StringArgumentType.getString(c, "nick"))))))));
         Cmd.define("realname", Module.NICKNAMES, 0, (root, b) -> root
-                .then(Commands.argument("nick", StringArgumentType.greedyString())
+                .then(Commands.argument("nick", Arguments.greedyString())
                         .executes(b.run(Nicknames::realname))));
     }
 
@@ -152,7 +155,7 @@ public final class Nicknames {
         }
         // Re-encode what the setter's rights produced: plain text, legacy-escaped, colors as hex tags.
         StringBuilder out = new StringBuilder();
-        Fmt.parse(nick, allow).visit((style, text) -> {
+        Lines.visitStyled(Fmt.parse(nick, allow), (style, text) -> {
             StringBuilder tags = new StringBuilder();
             if (style.getColor() != null) {
                 tags.append("<#").append(String.format(Locale.ROOT, "%06x", style.getColor().getValue())).append('>');

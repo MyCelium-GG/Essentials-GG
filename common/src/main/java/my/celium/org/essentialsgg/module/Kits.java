@@ -1,5 +1,7 @@
 package my.celium.org.essentialsgg.module;
 
+import my.celium.org.essentialsgg.compat.Gates;
+import my.celium.org.command.Arguments;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -46,16 +48,16 @@ import net.minecraft.world.item.Items;
 public final class Kits {
     private static final String OTHERS = Perms.declare(Perms.ROOT + "kit.others", 2);
 
-    static final SuggestionProvider<CommandSourceStack> KITS = (context, builder) -> {
+    static final SuggestionProvider<CommandSourceStack> KITS = Arguments.suggest((asker, context, builder) -> {
         String remaining = builder.getRemainingLowerCase();
-        ServerPlayer player = context.getSource().getPlayer();
+        ServerPlayer player = asker.player();
         for (Map.Entry<String, ServerData.Kit> kit : Store.server().kits.entrySet()) {
             if (kit.getKey().startsWith(remaining) && (player == null || mayUse(player, kit.getKey(), kit.getValue()))) {
                 builder.suggest(kit.getKey());
             }
         }
         return builder.buildFuture();
-    };
+    });
 
     private Kits() {
     }
@@ -63,18 +65,18 @@ public final class Kits {
     public static void commands() {
         Cmd.define("kit", Module.KITS, "command.kit", 0, List.of("kits"), (root, b) -> root
                 .executes(b.run(Cmd.self((p, c) -> menu(p))))
-                .then(Commands.argument("name", StringArgumentType.word()).suggests(KITS)
+                .then(Commands.argument("name", Arguments.word()).suggests(KITS)
                         .executes(b.run(Cmd.self((p, c) -> claim(p, StringArgumentType.getString(c, "name"), false))))
-                        .then(Args.player("player").requires(s -> Perms.has(s, OTHERS))
+                        .then(Args.player("player").requires(Gates.perm(OTHERS))
                                 .executes(b.run(Kits::giveOther)))));
         Cmd.define("createkit", Module.KITS, "command.createkit", 3, List.of("setkit"), (root, b) -> root
-                .then(Commands.argument("name", StringArgumentType.word())
+                .then(Commands.argument("name", Arguments.word())
                         .executes(b.run(Cmd.self((p, c) -> create(p, StringArgumentType.getString(c, "name"), "0"))))
-                        .then(Commands.argument("cooldown", StringArgumentType.word())
+                        .then(Commands.argument("cooldown", Arguments.word())
                                 .executes(b.run(Cmd.self((p, c) -> create(p, StringArgumentType.getString(c, "name"),
                                         StringArgumentType.getString(c, "cooldown"))))))));
         Cmd.define("delkit", Module.KITS, "command.delkit", 3, List.of("deletekit"), (root, b) -> root
-                .then(Commands.argument("name", StringArgumentType.word()).suggests(KITS)
+                .then(Commands.argument("name", Arguments.word()).suggests(KITS)
                         .executes(b.run(c -> delete(c.getSource(), StringArgumentType.getString(c, "name"))))));
     }
 

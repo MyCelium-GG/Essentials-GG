@@ -1,5 +1,7 @@
 package my.celium.org.essentialsgg.module;
 
+import my.celium.org.essentialsgg.compat.Gates;
+import my.celium.org.command.Arguments;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -47,8 +49,8 @@ public final class Homes {
     private static final String DEFAULT_NAME = "home";
     private static final int MAX_NAME = 32;
 
-    private static final SuggestionProvider<CommandSourceStack> OWN_HOMES = (context, builder) -> {
-        ServerPlayer player = context.getSource().getPlayer();
+    private static final SuggestionProvider<CommandSourceStack> OWN_HOMES = Arguments.suggest((asker, context, builder) -> {
+        ServerPlayer player = asker.player();
         if (player != null) {
             String remaining = builder.getRemainingLowerCase();
             for (String name : Store.of(player).homes.keySet()) {
@@ -58,7 +60,7 @@ public final class Homes {
             }
         }
         return builder.buildFuture();
-    };
+    });
 
     private Homes() {
     }
@@ -80,18 +82,18 @@ public final class Homes {
     public static void commands() {
         Cmd.define("home", Module.HOMES, "command.home", 0, List.of("h"), (root, b) -> root
                 .executes(b.run(Cmd.self((p, c) -> home(p, null))))
-                .then(Commands.argument("name", StringArgumentType.string()).suggests(OWN_HOMES)
+                .then(Commands.argument("name", Arguments.string()).suggests(OWN_HOMES)
                         .executes(b.run(Cmd.self((p, c) -> home(p, StringArgumentType.getString(c, "name")))))));
         Cmd.define("sethome", Module.HOMES, "command.sethome", 0, List.of("createhome"), (root, b) -> root
                 .executes(b.run(Cmd.self((p, c) -> set(p, DEFAULT_NAME))))
-                .then(Commands.argument("name", StringArgumentType.word())
+                .then(Commands.argument("name", Arguments.word())
                         .executes(b.run(Cmd.self((p, c) -> set(p, StringArgumentType.getString(c, "name")))))));
         Cmd.define("delhome", Module.HOMES, "command.delhome", 0, List.of("deletehome", "remhome"), (root, b) -> root
-                .then(Commands.argument("name", StringArgumentType.string()).suggests(OWN_HOMES)
+                .then(Commands.argument("name", Arguments.string()).suggests(OWN_HOMES)
                         .executes(b.run(Cmd.self((p, c) -> delete(p, StringArgumentType.getString(c, "name")))))));
         Cmd.define("homes", Module.HOMES, "command.homes", 0, List.of("listhomes"), (root, b) -> root
                 .executes(b.run(Cmd.self((p, c) -> menu(p, Store.of(p), null))))
-                .then(Args.known("player").requires(s -> Perms.has(s, OTHERS))
+                .then(Args.known("player").requires(Gates.perm(OTHERS))
                         .executes(b.run(Cmd.self(Homes::menuOther)))));
     }
 

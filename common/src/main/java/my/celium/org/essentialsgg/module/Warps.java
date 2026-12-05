@@ -1,5 +1,6 @@
 package my.celium.org.essentialsgg.module;
 
+import my.celium.org.command.Arguments;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -32,16 +33,16 @@ import net.minecraft.world.item.Items;
  * {@code /delwarp <name>}. A restricted warp needs {@code essentialsgg.warp.<name>}.
  */
 public final class Warps {
-    private static final SuggestionProvider<CommandSourceStack> WARPS = (context, builder) -> {
+    private static final SuggestionProvider<CommandSourceStack> WARPS = Arguments.suggest((asker, context, builder) -> {
         String remaining = builder.getRemainingLowerCase();
-        ServerPlayer player = context.getSource().getPlayer();
+        ServerPlayer player = asker.player();
         for (Map.Entry<String, ServerData.Warp> warp : Store.server().warps.entrySet()) {
             if (warp.getKey().startsWith(remaining) && (player == null || mayUse(player, warp.getKey(), warp.getValue()))) {
                 builder.suggest(warp.getKey());
             }
         }
         return builder.buildFuture();
-    };
+    });
 
     private Warps() {
     }
@@ -49,15 +50,15 @@ public final class Warps {
     public static void commands() {
         Cmd.define("warp", Module.WARPS, "command.warp", 0, List.of("warps"), (root, b) -> root
                 .executes(b.run(Cmd.self((p, c) -> menu(p, null))))
-                .then(Commands.argument("name", StringArgumentType.word()).suggests(WARPS)
+                .then(Commands.argument("name", Arguments.word()).suggests(WARPS)
                         .executes(b.run(Cmd.self((p, c) -> warp(p, StringArgumentType.getString(c, "name")))))));
         Cmd.define("setwarp", Module.WARPS, "command.setwarp", 2, List.of("createwarp"), (root, b) -> root
-                .then(Commands.argument("name", StringArgumentType.word())
+                .then(Commands.argument("name", Arguments.word())
                         .executes(b.run(Cmd.self((p, c) -> set(p, StringArgumentType.getString(c, "name"), false))))
                         .then(Commands.literal("restricted")
                                 .executes(b.run(Cmd.self((p, c) -> set(p, StringArgumentType.getString(c, "name"), true)))))));
         Cmd.define("delwarp", Module.WARPS, "command.delwarp", 2, List.of("deletewarp", "remwarp"), (root, b) -> root
-                .then(Commands.argument("name", StringArgumentType.word()).suggests(WARPS)
+                .then(Commands.argument("name", Arguments.word()).suggests(WARPS)
                         .executes(b.run(c -> delete(c.getSource(), StringArgumentType.getString(c, "name"))))));
     }
 

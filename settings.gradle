@@ -63,9 +63,15 @@ if (mc) {
             project.ext.set('mycel_coordinates', "${mycel}-${mc}")
         }
     }
+    if (props.loaders) {
+        gradle.ext.loaders = props.loaders.split(',')*.trim()
+    }
 }
+// A Minecraft line can build only some loaders (loaders=fabric in mc/<line>.properties), for
+// pre-releases before NeoForge and Forge support them. Default: all three.
+def loaders = gradle.ext.has('loaders') ? gradle.ext.loaders : ['fabric', 'forge', 'neoforge']
 
 include('common')
-include('fabric')
-include('forge')
-include('neoforge')
+if ('fabric' in loaders) include('fabric')
+if ('forge' in loaders) include('forge')
+if ('neoforge' in loaders) include('neoforge')

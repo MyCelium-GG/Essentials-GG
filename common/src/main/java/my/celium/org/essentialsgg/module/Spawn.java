@@ -1,5 +1,6 @@
 package my.celium.org.essentialsgg.module;
 
+import my.celium.org.essentialsgg.compat.Gates;
 import java.util.List;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -47,7 +48,7 @@ public final class Spawn {
     public static void commands() {
         Cmd.define("spawn", Module.SPAWN, 0, (root, b) -> root
                 .executes(b.run(Cmd.self((p, c) -> spawn(p))))
-                .then(Args.player("player").requires(s -> Perms.has(s, OTHERS))
+                .then(Args.player("player").requires(Gates.perm(OTHERS))
                         .executes(b.run(c -> other(c.getSource(), Args.player(c, "player"))))));
         Cmd.define("setspawn", Module.SPAWN, "command.setspawn", 3, List.of(), (root, b) -> root
                 .executes(b.run(Cmd.self((p, c) -> set(p, false))))

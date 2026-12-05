@@ -39,6 +39,10 @@ repositories {
         name = 'Sponge'
         url = 'https://repo.spongepowered.org/repository/maven-public'
     }
+    // A Mycel build published locally (mc-26.4 branch, before Mycel 1.8.0 is on JitPack).
+    mavenLocal {
+        content { includeGroup('my.celium.org') }
+    }
     // Mycel shared library via JitPack.
     maven {
         name = 'JitPack'
@@ -83,6 +87,7 @@ processResources {
             'minecraft_version'            : minecraft_version,
             'minecraft_version_range'      : minecraft_version_range,
             'minecraft_line'               : minecraft_line,
+            'fabric_minecraft'             : project.findProperty('fabric_minecraft') ?: "~${minecraft_line}",
             'fabric_version'               : fabric_version,
             'fabric_loader_version'        : fabric_loader_version,
             'forge_version'                : forge_version,

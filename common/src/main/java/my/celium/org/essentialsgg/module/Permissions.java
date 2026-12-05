@@ -1,5 +1,6 @@
 package my.celium.org.essentialsgg.module;
 
+import my.celium.org.command.Arguments;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -49,7 +50,7 @@ import net.minecraft.server.level.ServerPlayer;
  * as they are.
  */
 public final class Permissions {
-    private static final SuggestionProvider<CommandSourceStack> NODES = (context, builder) -> {
+    private static final SuggestionProvider<CommandSourceStack> NODES = Arguments.suggest((asker, context, builder) -> {
         String remaining = builder.getRemainingLowerCase();
         TreeSet<String> nodes = new TreeSet<>();
         nodes.add("*");
@@ -68,9 +69,9 @@ public final class Permissions {
             }
         }
         return builder.buildFuture();
-    };
+    });
 
-    private static final SuggestionProvider<CommandSourceStack> GROUPS = (context, builder) -> {
+    private static final SuggestionProvider<CommandSourceStack> GROUPS = Arguments.suggest((asker, context, builder) -> {
         String remaining = builder.getRemainingLowerCase();
         for (String group : Store.server().groups.keySet()) {
             if (group.startsWith(remaining)) {
@@ -78,7 +79,7 @@ public final class Permissions {
             }
         }
         return builder.buildFuture();
-    };
+    });
 
     private Permissions() {
     }
@@ -109,26 +110,26 @@ public final class Permissions {
                                 .then(Commands.literal("false").executes(b.run(c -> groupSet(c, false))))
                                 .then(Commands.literal("true").executes(b.run(c -> groupSet(c, true))))))
                         .then(Commands.literal("remove").then(node().executes(b.run(Permissions::groupRemove))))
-                        .then(Commands.literal("prefix").then(Commands.argument("text", StringArgumentType.greedyString())
+                        .then(Commands.literal("prefix").then(Commands.argument("text", Arguments.greedyString())
                                 .executes(b.run(c -> groupMeta(c, true)))))
-                        .then(Commands.literal("suffix").then(Commands.argument("text", StringArgumentType.greedyString())
+                        .then(Commands.literal("suffix").then(Commands.argument("text", Arguments.greedyString())
                                 .executes(b.run(c -> groupMeta(c, false)))))
-                        .then(Commands.literal("weight").then(Commands.argument("weight", IntegerArgumentType.integer(-1000, 1000))
+                        .then(Commands.literal("weight").then(Commands.argument("weight", Arguments.integer(-1000, 1000))
                                 .executes(b.run(Permissions::groupWeight))))))
                 .then(Commands.literal("groups").executes(b.run(c -> groups(c.getSource()))))
                 .then(Commands.literal("nodes")
                         .executes(b.run(c -> nodes(c.getSource(), "")))
-                        .then(Commands.argument("filter", StringArgumentType.word())
+                        .then(Commands.argument("filter", Arguments.word())
                                 .executes(b.run(c -> nodes(c.getSource(), StringArgumentType.getString(c, "filter")))))));
     }
 
     private static RequiredArgumentBuilder<CommandSourceStack, String> node() {
         // string(): quotes are only needed for nodes with a '*'.
-        return Commands.argument("node", StringArgumentType.string()).suggests(NODES);
+        return Commands.argument("node", Arguments.string()).suggests(NODES);
     }
 
     private static RequiredArgumentBuilder<CommandSourceStack, String> group() {
-        return Commands.argument("group", StringArgumentType.word()).suggests(GROUPS);
+        return Commands.argument("group", Arguments.word()).suggests(GROUPS);
     }
 
     private static String nodeArg(CommandContext<CommandSourceStack> context) {

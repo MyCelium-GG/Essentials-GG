@@ -1,5 +1,7 @@
 package my.celium.org.essentialsgg.module;
 
+import my.celium.org.essentialsgg.compat.Gates;
+import my.celium.org.command.Arguments;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
@@ -49,7 +51,7 @@ public final class Moderation {
 
     public static void commands() {
         Cmd.define("tempban", Module.MODERATION, 3, (root, b) -> root
-                .then(Args.known("player").then(Commands.argument("duration", StringArgumentType.word())
+                .then(Args.known("player").then(Commands.argument("duration", Arguments.word())
                         .executes(b.run(c -> tempban(c, null)))
                         .then(reason().executes(b.run(c -> tempban(c, StringArgumentType.getString(c, "reason"))))))));
         Cmd.define("unban", Module.MODERATION, 3, (root, b) -> root
@@ -58,7 +60,7 @@ public final class Moderation {
                 .then(Args.known("player").executes(b.run(c -> mute(c, null, null)))
                         .then(reason().executes(b.run(c -> mute(c, null, StringArgumentType.getString(c, "reason")))))));
         Cmd.define("tempmute", Module.MODERATION, 2, (root, b) -> root
-                .then(Args.known("player").then(Commands.argument("duration", StringArgumentType.word())
+                .then(Args.known("player").then(Commands.argument("duration", Arguments.word())
                         .executes(b.run(c -> mute(c, StringArgumentType.getString(c, "duration"), null)))
                         .then(reason().executes(b.run(c -> mute(c, StringArgumentType.getString(c, "duration"),
                                 StringArgumentType.getString(c, "reason"))))))));
@@ -68,7 +70,7 @@ public final class Moderation {
                 .then(Args.known("player").then(reason().executes(b.run(Moderation::warn)))));
         Cmd.define("warnings", Module.MODERATION, "command.warnings", 0, List.of("warns"), (root, b) -> root
                 .executes(b.run(Cmd.self((p, c) -> warnings(c.getSource(), Store.of(p)))))
-                .then(Args.known("player").requires(s -> Perms.has(s, NOTIFY)).executes(b.run(c -> {
+                .then(Args.known("player").requires(Gates.perm(NOTIFY)).executes(b.run(c -> {
                     PlayerData data = Args.known(c, "player");
                     return data == null ? 0 : warnings(c.getSource(), data);
                 }))));
@@ -79,7 +81,7 @@ public final class Moderation {
     }
 
     private static RequiredArgumentBuilder<CommandSourceStack, String> reason() {
-        return Commands.argument("reason", StringArgumentType.greedyString());
+        return Commands.argument("reason", Arguments.greedyString());
     }
 
     private static String actor(CommandSourceStack source) {

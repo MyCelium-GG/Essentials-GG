@@ -1,5 +1,7 @@
 package my.celium.org.essentialsgg.module;
 
+import my.celium.org.essentialsgg.compat.Gates;
+import my.celium.org.command.Arguments;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
@@ -57,31 +59,31 @@ public final class Economy {
     public static void commands() {
         Cmd.define("balance", Module.ECONOMY, "command.balance", 0, List.of("bal", "money"), (root, b) -> root
                 .executes(b.run(Cmd.self((p, c) -> show(c.getSource(), Store.of(p)))))
-                .then(Args.known("player").requires(s -> Perms.has(s, OTHERS))
+                .then(Args.known("player").requires(Gates.perm(OTHERS))
                         .executes(b.run(c -> {
                             PlayerData data = Args.known(c, "player");
                             return data == null ? 0 : show(c.getSource(), data);
                         }))));
         Cmd.define("pay", Module.ECONOMY, 0, (root, b) -> root
-                .then(Args.known("player").then(Commands.argument("amount", DoubleArgumentType.doubleArg(0.01))
+                .then(Args.known("player").then(Commands.argument("amount", Arguments.doubleArg(0.01))
                         .executes(b.run(Cmd.self(Economy::pay))))));
         Cmd.define("baltop", Module.ECONOMY, "command.baltop", 0, List.of("balancetop", "richest"), (root, b) -> root
                 .executes(b.run(c -> top(c.getSource(), 1)))
-                .then(Commands.argument("page", IntegerArgumentType.integer(1))
+                .then(Commands.argument("page", Arguments.integer(1))
                         .executes(b.run(c -> top(c.getSource(), IntegerArgumentType.getInteger(c, "page"))))));
         Cmd.define("eco", Module.ECONOMY, "command.eco", 3, List.of("economy"), (root, b) -> root
                 .then(Commands.literal("give").then(Args.known("player").then(amount()
                         .executes(b.run(c -> admin(c, "give"))))))
                 .then(Commands.literal("take").then(Args.known("player").then(amount()
                         .executes(b.run(c -> admin(c, "take"))))))
-                .then(Commands.literal("set").then(Args.known("player").then(Commands.argument("amount", DoubleArgumentType.doubleArg(0))
+                .then(Commands.literal("set").then(Args.known("player").then(Commands.argument("amount", Arguments.doubleArg(0))
                         .executes(b.run(c -> admin(c, "set"))))))
                 .then(Commands.literal("reset").then(Args.known("player")
                         .executes(b.run(c -> admin(c, "reset"))))));
     }
 
     private static RequiredArgumentBuilder<CommandSourceStack, Double> amount() {
-        return Commands.argument("amount", DoubleArgumentType.doubleArg(0.01));
+        return Commands.argument("amount", Arguments.doubleArg(0.01));
     }
 
     // ---------------------------------------------------------------- API

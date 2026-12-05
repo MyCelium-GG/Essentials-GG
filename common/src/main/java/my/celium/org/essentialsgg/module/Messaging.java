@@ -1,5 +1,6 @@
 package my.celium.org.essentialsgg.module;
 
+import my.celium.org.command.Arguments;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,11 +41,11 @@ public final class Messaging {
 
     public static void commands() {
         Cmd.define("msg", Module.MESSAGING, "command.msg", 0, List.of("m", "pm", "dm", "message", "whisper"), (root, b) -> root
-                .then(Args.player("player").then(Commands.argument("message", StringArgumentType.greedyString())
+                .then(Args.player("player").then(Commands.argument("message", Arguments.greedyString())
                         .executes(b.run(c -> send(c.getSource(), Args.player(c, "player"),
                                 StringArgumentType.getString(c, "message")))))));
         Cmd.define("reply", Module.MESSAGING, "command.reply", 0, List.of("r"), (root, b) -> root
-                .then(Commands.argument("message", StringArgumentType.greedyString())
+                .then(Commands.argument("message", Arguments.greedyString())
                         .executes(b.run(Cmd.self(Messaging::reply)))));
         Cmd.define("ignore", Module.MESSAGING, "command.ignore", 0, List.of("unignore"), (root, b) -> root
                 .executes(b.run(Cmd.self((p, c) -> listIgnored(p))))
