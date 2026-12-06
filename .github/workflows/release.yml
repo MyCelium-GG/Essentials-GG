@@ -123,10 +123,12 @@ jobs:
             $(find jars -name 'essentialsgg-*.jar' | grep -vE -- '-(sources|javadoc)\.jar$' | sort)
 
   # Only for new tags: re-running an old release by hand must not announce it
-  # again.
+  # again. For a wave of releases (a new Minecraft line), set the organization
+  # variable ANNOUNCE_RELEASES to false and post one combined announcement:
+  #   gh variable set ANNOUNCE_RELEASES --org MyCelium-GG --body false
   announce:
     needs: github
-    if: ${{ github.event_name == 'push' }}
+    if: ${{ github.event_name == 'push' && vars.ANNOUNCE_RELEASES != 'false' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
