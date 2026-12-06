@@ -1,8 +1,8 @@
 name: release
 
-# Cut a release by pushing a version tag (e.g. 1.0.0): builds the three loader
-# jars for every Minecraft line (the default from gradle.properties plus one
-# per mc/*.properties), uploads each line to CurseForge (project id and side in
+# Cut a release by pushing a version tag (e.g. 1.0.0): builds the loader jars
+# for every Minecraft line (the default from gradle.properties plus one per
+# mc/*.properties, each with the loaders it lists, see .github/lines.py), uploads each line to CurseForge (project id and side in
 # gradle.properties, token in the CURSEFORGE_TOKEN secret) for
 # its game versions, and attaches all jars to one GitHub Release. Run it by
 # hand with an existing tag to (re)publish that version.
@@ -49,8 +49,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # "" is the default line (gradle.properties); keep in sync with mc/.
-        mc: ["", "26.2", "26.1"]
+        # The lines the smoke run tested: "" (gradle.properties) plus mc/*.properties.
+        mc: ${{ fromJSON(needs.smoke.outputs.mc) }}
     name: publish ${{ matrix.mc || 'default' }}
     steps:
       - uses: actions/checkout@v7
@@ -61,23 +61,22 @@ jobs:
         with:
           distribution: temurin
           java-version: 25
-      - name: Build loader jars
-        run: ./gradlew :fabric:build :forge:build :neoforge:build --no-daemon ${{ matrix.mc && format('-Pmc={0}', matrix.mc) || '' }}
       # MC_LINE names the jars; MC_VERSIONS are the game versions they are
-      # published for (minecraft_versions, else minecraft_version).
+      # published for (minecraft_versions, else minecraft_version); MC_LOADERS
+      # the loaders this line builds.
       - name: Minecraft versions
-        env:
-          MC: ${{ matrix.mc }}
+        run: python3 .github/lines.py line "${{ matrix.mc }}"
+      - name: Build loader jars
+        run: ./gradlew $(printf ':%s:build ' $MC_LOADERS) --no-daemon ${{ matrix.mc && format('-Pmc={0}', matrix.mc) || '' }}
+      - name: Jars for CurseForge
         run: |
-          get() {
-            local value=""
-            [ -n "$MC" ] && value=$(grep -E "^$1=" "mc/$MC.properties" | head -1 | cut -d= -f2- || true)
-            [ -n "$value" ] || value=$(grep -E "^$1=" gradle.properties | head -1 | cut -d= -f2- || true)
-            echo "$value" | xargs
-          }
-          echo "MC_LINE=$(get minecraft_line)" >> "$GITHUB_ENV"
-          versions=$(get minecraft_versions)
-          echo "MC_VERSIONS=${versions:-$(get minecraft_version)}" >> "$GITHUB_ENV"
+          {
+            echo "CF_FILES<<CF_FILES_END"
+            for loader in $MC_LOADERS; do
+              echo "$loader=$loader/build/libs/essentialsgg-$loader-$MC_LINE-*.jar"
+            done
+            echo "CF_FILES_END"
+          } >> "$GITHUB_ENV"
       - uses: actions/upload-artifact@v7
         with:
           name: jars-${{ env.MC_LINE }}
@@ -94,10 +93,7 @@ jobs:
           name: Essentials GG
           version: ${{ env.TAG }}
           minecraft-version: ${{ env.MC_VERSIONS }}
-          files: |
-            fabric=fabric/build/libs/essentialsgg-fabric-${{ env.MC_LINE }}-*.jar
-            forge=forge/build/libs/essentialsgg-forge-${{ env.MC_LINE }}-*.jar
-            neoforge=neoforge/build/libs/essentialsgg-neoforge-${{ env.MC_LINE }}-*.jar
+          files: ${{ env.CF_FILES }}
 
   github:
     needs: publish
@@ -123,7 +119,7 @@ jobs:
           fi
           gh release create "$TAG" \
             --title "Essentials GG $TAG" \
-            --notes "For Minecraft 26.3, 26.2 and 26.1 (26.1-26.1.2) on Fabric, Forge and NeoForge: pick the jar named for your loader and Minecraft. Requires Mycel and Java 25." \
+            --notes "$(python3 .github/lines.py notes) Pick the jar named for your loader and Minecraft. Requires Mycel and Java 25." \
             $(find jars -name 'essentialsgg-*.jar' | grep -vE -- '-(sources|javadoc)\.jar$' | sort)
 
   # Only for new tags: re-running an old release by hand must not announce it
