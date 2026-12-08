@@ -3,8 +3,16 @@
 All notable changes to Essentials GG are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 Essentials GG is versioned semantically (`MAJOR.MINOR.PATCH`).
-It runs on Minecraft 26.3, 26.2 and 26.1 (Fabric + Forge + NeoForge, Java 25) and requires
+It runs on Minecraft 26.4 (Fabric only for now), 26.3, 26.2 and 26.1 (Fabric + Forge + NeoForge, Java 25) and requires
 [Mycel](https://github.com/MyCelium-GG/MyCel-Lib) (`my.celium.org`).
+
+## [1.3.0] - 2026-12-08
+
+### Added
+- Minecraft 26.4 support on Fabric. Forge and NeoForge follow as soon as they support 26.4.
+
+### Changed
+- Requires Mycel 1.8.0 or newer.
 
 ## [1.2.1] - 2026-11-24
 
