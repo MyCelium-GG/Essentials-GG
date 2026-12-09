@@ -6,7 +6,7 @@ The server essentials, without the bloat: homes, warps, spawn, TPA, back, random
 - Every module and command can be switched off, and vanilla commands are never taken over
 - `/menu` opens one hub, with chest menus for homes, warps, kits and RTP
 - Vanilla clients can join: players install nothing
-- Six languages, chosen per player
+- 11 languages, chosen per player
 - LuckPerms supported
 
 ![The /menu screen leading to homes, warps, kits and random teleport](https://wiki.mycelium-gg.org/essentialsgg/img/menu.png)
@@ -15,7 +15,7 @@ The server essentials, without the bloat: homes, warps, spawn, TPA, back, random
 
 Server side: install it on the server.
 
-Requires [Mycel](https://www.curseforge.com/minecraft/mc-mods/mycel): install it alongside this mod. Minecraft 26.1, 26.2 and 26.3 on Fabric, Forge and NeoForge, Java 25. On Fabric you also need Fabric API.
+Requires [Mycel](https://www.curseforge.com/minecraft/mc-mods/mycel): install it alongside this mod. Minecraft 26.1 to 26.4 on Fabric and NeoForge, and 26.1 to 26.3 on Forge (26.4 follows once Forge supports it), Java 25. On Fabric you also need Fabric API.
 
 Every setting and command is on the [wiki](https://wiki.mycelium-gg.org/essentialsgg/).
 
