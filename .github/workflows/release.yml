@@ -113,14 +113,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          notes="$(python3 .github/lines.py notes) Pick the jar named for your loader and Minecraft. Requires Mycel and Java 25."
+          jars=$(find jars -name 'essentialsgg-*.jar' | grep -vE -- '-(sources|javadoc)\.jar$' | sort)
           if gh release view "$TAG" > /dev/null 2>&1; then
-            echo "GitHub Release $TAG already exists; leaving it as is."
+            # A release made by hand on GitHub (the tag was created there, e.g. from a phone)
+            # has no jars yet: fill it in. One that already has jars is left as it is.
+            if [ "$(gh release view "$TAG" --json assets -q '.assets | length')" != 0 ]; then
+              echo "GitHub Release $TAG already has files; leaving it as is."
+              exit 0
+            fi
+            gh release edit "$TAG" --title "Essentials GG $TAG" --notes "$notes"
+            gh release upload "$TAG" $jars
             exit 0
           fi
-          gh release create "$TAG" \
-            --title "Essentials GG $TAG" \
-            --notes "$(python3 .github/lines.py notes) Pick the jar named for your loader and Minecraft. Requires Mycel and Java 25." \
-            $(find jars -name 'essentialsgg-*.jar' | grep -vE -- '-(sources|javadoc)\.jar$' | sort)
+          gh release create "$TAG" --title "Essentials GG $TAG" --notes "$notes" $jars
 
   # Only for new tags: re-running an old release by hand must not announce it
   # again. For a wave of releases (a new Minecraft line), set the organization
