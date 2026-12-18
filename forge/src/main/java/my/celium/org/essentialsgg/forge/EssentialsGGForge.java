@@ -20,7 +20,6 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerAboutToStartEvent;
-import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.loading.FMLEnvironment;
@@ -40,7 +39,7 @@ public final class EssentialsGGForge {
     private static final Map<String, PermissionNode<Boolean>> NODES = new HashMap<>();
     private static final Map<String, PermissionNode<String>> META = new HashMap<>();
 
-    public EssentialsGGForge(@SuppressWarnings("unused") FMLJavaModLoadingContext context) {
+    public EssentialsGGForge(FMLJavaModLoadingContext context) {
         if (!net.minecraftforge.fml.ModList.isLoaded("mycel")) {
             my.celium.org.essentialsgg.MissingMycel.logOnce();
             net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent.BUS.addListener(event -> {
@@ -92,7 +91,7 @@ public final class EssentialsGGForge {
         });
         Sidebar.tabNameRefresher = ServerPlayer::refreshTabListName;
         if (FMLEnvironment.dist == Dist.CLIENT) {
-            ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+            context.registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
                     () -> new ConfigScreenHandler.ConfigScreenFactory(
                             (Minecraft minecraft, Screen parent) -> ClientHooks.createConfigScreen(parent, EssentialsGG.ID)));
         }

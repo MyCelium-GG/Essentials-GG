@@ -6,6 +6,11 @@ Essentials GG is versioned semantically (`MAJOR.MINOR.PATCH`).
 It runs on Minecraft 26.4 (Fabric only for now), 26.3, 26.2 and 26.1 (Fabric + Forge + NeoForge, Java 25) and requires
 [Mycel](https://github.com/MyCelium-GG/MyCel-Lib) (`my.celium.org`).
 
+## [Unreleased]
+
+### Fixed
+- Forge 26.4: no more crash at startup on Forge 26.4-67.0.6 and newer, which includes Forge for 26.4.1 (Forge removed the call the mod used to add its settings screen).
+
 ## [1.3.3] - 2026-12-17
 
 ### Changed
